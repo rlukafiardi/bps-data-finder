@@ -79,6 +79,11 @@ def periods(text):
     return found
 
 
+def without_years(text):
+    """The text with its years (and year ranges) removed."""
+    return YEAR.sub(" ", YEAR_RANGE.sub(" ", text))
+
+
 def of_row(row):
     """Periods a catalog row covers: its title, or for Dalam Angka tables the years BPS has them for."""
     found = periods(row["title"])

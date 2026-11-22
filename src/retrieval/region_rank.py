@@ -7,9 +7,14 @@ kab/kota above the province table "menurut Kabupaten/Kota" that answers the ques
 national names stay: they are part of the titles that answer ("Statistik Indonesia", "Provinsi Sumatera
 Utara Dalam Angka"). When the question names a month, quarter or year, titles that agree are boosted and
 titles that name a different one are demoted (see period.py): BM25 cannot tell "Januari 2025" from "Juli 2025".
+A named year is also searched without it and each table keeps the better of the two scores: tables that carry their years
+in a field, not in the title (Dalam Angka), otherwise rank far below national tables that spell the year in the title
+("jumlah penduduk grobogan 2025").
 """
 
-from src.retrieval.period import factor, of_row, periods
+import pandas as pd
+
+from src.retrieval.period import factor, of_row, periods, without_years
 from src.retrieval.regions import domains, find_regions, strip_regions
 
 CANDIDATES = 300
@@ -49,10 +54,14 @@ class RegionRank:
         region_ids = find_regions(question)
         weights = allowed_domains(region_ids)
         kab_kota = [d for d in region_ids if domains()[d]["level"] in ("kab", "kota")]
-        hits = self.base.search(strip_regions(question, kab_kota), k=CANDIDATES, domains=set(weights))
+        text = strip_regions(question, kab_kota)
+        hits = self.base.search(text, k=CANDIDATES, domains=set(weights))
+        asked = periods(question)
+        if asked["years"] and without_years(text).strip():
+            no_year = self.base.search(without_years(text), k=CANDIDATES, domains=set(weights))
+            hits = pd.concat([hits, no_year]).sort_values("score", ascending=False).drop_duplicates("doc_id")
         hits = hits[hits["domain"].isin(weights)]  # BM25 can fill k with masked, zero-score rows
         hits = hits.assign(score=hits["score"] * hits["domain"].map(weights))
-        asked = periods(question)
         if any(asked.values()):
             hits = hits.assign(score=hits["score"] * [factor(asked, of_row(r)) for r in hits.to_dict("records")])
         return hits.sort_values("score", ascending=False).head(k)
