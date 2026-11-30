@@ -47,7 +47,7 @@ in the top 5, better than the site search?
   `load_dotenv()` fails from stdin scripts: pass `.env` explicitly. `domain/type/kabbyprov?prov=` returned
   Aceh for every province from 2026-11-02 evening: use `domain/type/kab` (all 514) and group by code prefix.
 
-## Decisions
+## Key decisions (full dated log: docs/decisions-log.md, grep it, never load it whole)
 - 2026-11-02: Project created. Type: llm. Tools: uv, httpx, pandas, pyarrow, python-dotenv; in-memory numpy
   vectors for the POC (vector store chosen after it passes). Embeddings / BM25 / pdfplumber added when used.
 - 2026-11-02: The LLM picks the source, never the number. Values come verbatim from the API (var data,
