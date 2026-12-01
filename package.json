@@ -7,7 +7,7 @@
     "serve": "node tests/e2e/serve.mjs"
   },
   "devDependencies": {
-    "netlify-cli": "27.16.2",
-    "puppeteer-core": "25.16.0"
+    "netlify-cli": "27.20.1",
+    "puppeteer-core": "25.18.1"
   }
 }
