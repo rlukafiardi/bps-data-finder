@@ -7,10 +7,10 @@ PERSONAL=$(cat "$(dirname "$0")/.personal_account" 2>/dev/null)
 case "$1" in
   auth|config|version|--version|help|info) ;;
   *)
-    account=$(/opt/homebrew/bin/gcloud config get-value account 2>/dev/null)
+    account=$(gcloud config get-value account 2>/dev/null)
     if [ -z "$PERSONAL" ] || [ "$account" != "$PERSONAL" ]; then
       echo "gcloud.sh: active account is '${account:-none}', expected $PERSONAL. Run: ./gcloud.sh auth login" >&2
       exit 1
     fi ;;
 esac
-exec /opt/homebrew/bin/gcloud "$@"
+exec gcloud "$@"

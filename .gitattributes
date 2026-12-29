@@ -1,0 +1,4 @@
+# shell scripts and Makefiles break with Windows line endings
+*.sh text eol=lf
+Makefile text eol=lf
+.githooks/* text eol=lf
